@@ -1,0 +1,267 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Card Validator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:linear-gradient(
+        -45deg,
+        #0f2027,
+        #203a43,
+        #2c5364,
+        #6a11cb,
+        #2575fc
+    );
+    background-size:400% 400%;
+    animation:bgAnimation 12s ease infinite;
+}
+
+@keyframes bgAnimation{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+body::before,
+body::after{
+    content:'';
+    position:absolute;
+    border-radius:50%;
+    filter:blur(80px);
+}
+
+body::before{
+    width:300px;
+    height:300px;
+    background:#ff0080;
+    top:-120px;
+    left:-120px;
+}
+
+body::after{
+    width:300px;
+    height:300px;
+    background:#00e5ff;
+    bottom:-120px;
+    right:-120px;
+}
+
+.container{
+    width:400px;
+    padding:40px;
+    text-align:center;
+
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:25px;
+
+    box-shadow:
+    0 15px 40px rgba(0,0,0,.35),
+    inset 0 0 20px rgba(255,255,255,.05);
+
+    animation:floatCard 4s ease-in-out infinite;
+}
+
+@keyframes floatCard{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(-8px);
+    }
+}
+
+.icon{
+    font-size:70px;
+    margin-bottom:10px;
+}
+
+h2{
+    color:white;
+    margin-bottom:25px;
+    font-size:30px;
+    font-weight:700;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    border:none;
+    outline:none;
+    border-radius:15px;
+    font-size:16px;
+
+    background:rgba(255,255,255,.15);
+    color:white;
+
+    transition:.3s;
+}
+
+input::placeholder{
+    color:rgba(255,255,255,.7);
+}
+
+input:focus{
+    background:rgba(255,255,255,.22);
+    box-shadow:
+        0 0 15px rgba(0,255,255,.6),
+        0 0 35px rgba(0,255,255,.2);
+}
+
+button{
+    width:100%;
+    margin-top:18px;
+    padding:15px;
+
+    border:none;
+    border-radius:15px;
+
+    font-size:16px;
+    font-weight:600;
+    color:white;
+
+    cursor:pointer;
+
+    background:linear-gradient(
+        135deg,
+        #ff6a00,
+        #ff0080
+    );
+
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px) scale(1.02);
+
+    box-shadow:
+        0 10px 30px rgba(255,0,128,.5);
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+#result{
+    margin-top:25px;
+    font-size:22px;
+    font-weight:700;
+    min-height:30px;
+}
+
+.valid{
+    color:#00ffcc;
+    text-shadow:
+        0 0 10px #00ffcc,
+        0 0 25px #00ffcc;
+}
+
+.invalid{
+    color:#ff4d6d;
+    text-shadow:
+        0 0 10px #ff4d6d,
+        0 0 25px #ff4d6d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="icon">💳</div>
+    <h2> Card Validator </h2>
+
+    <input
+        type="text"
+        id="cardNumber"
+        placeholder="1234 5678 9012 3456"
+    >
+
+    <button onclick="checkCard()">
+        Validate Card
+    </button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function cleanNumber(num){
+    return num.replace(/[\s-]/g,'');
+}
+
+function isValidCard(number){
+    let sum = 0;
+    let doubleDigit = false;
+
+    for(let i = number.length - 1; i >= 0; i--){
+
+        let digit = parseInt(number[i]);
+
+        if(doubleDigit){
+            digit *= 2;
+
+            if(digit > 9){
+                digit -= 9;
+            }
+        }
+
+        sum += digit;
+        doubleDigit = !doubleDigit;
+    }
+
+    return sum % 10 === 0;
+}
+
+function checkCard(){
+
+    const raw = document.getElementById("cardNumber").value;
+    const number = cleanNumber(raw);
+
+    const result = document.getElementById("result");
+
+    if(number.length < 13 || !/^\d+$/.test(number)){
+        result.innerHTML = "❌ Invalid Input";
+        result.className = "invalid";
+        return;
+    }
+
+    if(isValidCard(number)){
+        result.innerHTML = "✅ Valid Card";
+        result.className = "valid";
+    }else{
+        result.innerHTML = "❌ Invalid Card";
+        result.className = "invalid";
+    }
+}
+
+document.getElementById("cardNumber").addEventListener("keypress",function(e){
+    if(e.key === "Enter"){
+        checkCard();
+    }
+});
+</script>
+
+</body>
+</html>
+ 
